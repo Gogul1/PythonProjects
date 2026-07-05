@@ -1,9 +1,11 @@
-import random
+#!/usr/bin/python
+
 import os
+import random
 
 imie = input("Wybierz Swoje Imię: ")
 
-bohater = {"Nazwa": imie, "HP": 30, "Atak": 5} 
+bohater = {"Nazwa": imie, "HP": 30, "Atak": 5}
 
 print(bohater)
 
@@ -12,107 +14,114 @@ potwory = {
     "Szlam": {"HP": 1, "Atak": 15},
     "Nieumarlak": {"HP": 11, "Atak": 5},
     "Duch": {"HP": 25, "Atak": 4},
+    "Duch2": {"HP": 55, "Atak": 40},
 }
 
 nagrody = ["Potka_Regeneracji", "Potka_Siły"]
 
-skarb = random.choice(nagrody)
-
 wyjscie = "Wyjscie"
 
 pokoje = {
-    "Pokoj_1": {"Opis": "Widzisz mały pokoj który świeci się na żółto", "Zawartość": skarb},
-    "Pokoj_2": {"Opis": "Widzisz mały pokoj który świeci się na niebiesko", "Zawartość": random.choice(list(potwory.keys()))},
-    "Pokoj_3": {"Opis": "Widzisz mały pokoj który świeci się na zielono", "Zawartość": random.choice(list(potwory.keys()))},
-    "Pokoj_4": {"Opis": "Widzisz mały pokoj który świeci się na czerwono", "Zawartość": wyjscie }
+    "Pokoj_skarb": {
+        "Opis": "Widzisz mały pokoj który świeci się na żółto",
+        "Zawartość": "skarb",
+    },
+    "Pokoj_potwor1": {
+        "Opis": "Widzisz mały pokoj który świeci się na niebiesko",
+        "Zawartość": "potwor",
+    },
+    "Pokoj_potwor2": {
+        "Opis": "Widzisz mały pokoj który świeci się na zielono",
+        "Zawartość": "potwor",
+    },
+    "Pokoj_koniec": {
+        "Opis": "Widzisz mały pokoj który świeci się na czerwono",
+        "Zawartość": "wyjscie",
+    },
 }
 
-if pokoje["Pokoj_1"]["Zawartość"] == skarb:
+
+def potwor_walka(potwor, atrybuty):
+    print("O nie! to potwór " + potwor + " musisz z nim wygrać!")
+    wynik = None
+    while True:
+        atak = input("Czy chcesz uderzyć potwora: ")
+        if atak == "tak":
+            atrybuty["HP"] -= bohater["Atak"]
+            bohater["HP"] -= atrybuty["Atak"]
+            print(bohater["Nazwa"] + " HP: ", bohater["HP"])
+            print(potwor + " HP: ", atrybuty["HP"])
+            if atrybuty["HP"] <= 0:
+                print("Wygrałeś")
+                wynik = "dalej"
+                break
+            elif bohater["HP"] <= 0:
+                print("Przegrałeś")
+                wynik = "smierc"
+                break
+        elif atak == "nie":
+            bohater["HP"] -= atrybuty["Atak"]
+            if atrybuty["HP"] <= 0:
+                print("Wygrałeś")
+                wynik = "dalej"
+                break
+            elif bohater["HP"] <= 0:
+                print("Przegrałeś")
+                wynik = "smierc"
+                break
+        else:
+            print("Wpisz tak/nie")
+    return wynik
+
+
+def znalazles_skarb(skarb):
+    print("Znalazłeś " + skarb)
     if skarb == "Potka_Regeneracji":
         bohater["HP"] += 10
+        print("HP + 10")
     elif skarb == "Potka_Siły":
         bohater["Atak"] += 5
-    
-wybor = input("Wejdź do pokoju: ")
+        print("Atak + 5")
+    return "dalej"
 
-if wybor == "tak":
-    print(pokoje["Pokoj_1"])
-elif wybor == "nie":
-    os.system("taskkill /F /PID " + str(os.getpid()))
+def wejdz_pokoj(pokoj):
+    print(pokoj["Opis"])
+    if pokoj["Zawartość"] == "skarb":
+        skarb = random.choice(nagrody)
+        znalazles_skarb(skarb)
+        return "dalej"
+    elif pokoj["Zawartość"] == "potwor":
+        potwor = random.choice(list(potwory.keys()))
+        return potwor_walka(potwor, potwory[potwor])
+    elif pokoj["Zawartość"] == "wyjscie":
+        return "koniec"
+    else:
+        raise ValueError("nieprawidlowa zawartość: " + pokoj["Zawartość"])
 
-print(bohater)
+plan_podziemi = [
+    "Pokoj_skarb",
+    "Pokoj_potwor1",
+    "Pokoj_potwor2",
+    "Pokoj_skarb",
+    "Pokoj_potwor1",
+    "Pokoj_koniec",
+]
 
-while True:
-    print(bohater)
-    wybor2 = input("Czy teraz chcesz iść dalej?: ")
-    if wybor2 == "tak":
-        print(pokoje["Pokoj_2"])
-        break
-    
-nazwa_potwora2 = pokoje["Pokoj_2"]["Zawartość"]
-
-if pokoje["Pokoj_2"]["Zawartość"] in potwory:
-    print("O nie! to potwór musisz z nim wygrać!")
-    while True:
-        print(bohater)
-        atak = input("Czy chcesz uderzyć potwora: ")
-        if atak == "tak":
-            potwory[nazwa_potwora2]["HP"] -= bohater["Atak"]
-            bohater["HP"] -= potwory[nazwa_potwora2]["Atak"]
-            if potwory[nazwa_potwora2]["HP"] <= 0:
-                print("Wygrałeś")
-                break
-            elif bohater["HP"] <= 0:
-                print("Przegrałeś")
-                break
-        elif atak == "nie":
-            bohater["HP"] -= potwory[nazwa_potwora2]["Atak"]
-            if potwory[nazwa_potwora2]["HP"] <= 0:
-                print("Wygrałeś")
-                break
-            elif bohater["HP"] <= 0:
-                print("Przegrałeś")
-                break
+nr_pokoju = 0
 
 while True:
-    print(bohater)
-    wybor3 = input("Czy teraz chcesz iść dalej?: ")
-    if wybor3 == "tak":
-        print(pokoje["Pokoj_3"])
-        break
-    
-nazwa_potwora3 = pokoje["Pokoj_3"]["Zawartość"]
+    print(nr_pokoju)
 
-if pokoje["Pokoj_3"]["Zawartość"] in potwory:
-    print("O nie! to potwór musisz z nim wygrać!")
-    while True:
-        print(bohater)
-        atak = input("Czy chcesz uderzyć potwora: ")
-        if atak == "tak":
-            potwory[nazwa_potwora3]["HP"] -= bohater["Atak"]
-            bohater["HP"] -= potwory[nazwa_potwora3]["Atak"]
-            if potwory[nazwa_potwora3]["HP"] <= 0:
-                print("Wygrałeś")
-                break
-            elif bohater["HP"] <= 0:
-                print("Przegrałeś")
-                break
-        elif atak == "nie":
-            bohater["HP"] -= potwory[nazwa_potwora3]["Atak"]
-            if potwory[nazwa_potwora3]["HP"] <= 0:
-                print("Wygrałeś")
-                break
-            elif bohater["HP"] <= 0:
-                print("Przegrałeś")
-                break
+    nastepny_pokoj = plan_podziemi[nr_pokoju]
 
+    wynik = wejdz_pokoj(pokoje[nastepny_pokoj])
+    if wynik == "dalej":
+        nr_pokoju += 1
 
-while True:
-    print(bohater)
-    wybor4 = input("Czy teraz chcesz iść dalej?: ")
-    if wybor4 == "tak":
-        print(pokoje["Pokoj_4"])
+    if wynik == "koniec":
+        print("Uciekłeś")
         break
 
-print("Uciekłeś")
-
+    if wynik == "smierc":
+        print("Umarłeś")
+        break
